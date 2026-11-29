@@ -6,7 +6,7 @@ local Resolver = require(script.Resolver)
 local EventBus = require(script.EventBus)
 local Loader = require(script.Loader)
 local ConfigStore = require(script.ConfigStore)
-local Rift = { VERSION = "0.2.0-dev", API_VERSION = "1" }
+local Rift = { VERSION = "0.3.0-dev", API_VERSION = "1" }
 function Rift.new(options: any?)
     return Loader.new({
         Manifest = Manifest,
