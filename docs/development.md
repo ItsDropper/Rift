@@ -7,7 +7,7 @@ Install Aftman, then run: aftman install
 ## Validation
 
 - stylua --check packages examples tests
-- selene packages examples tests
+- selene packages examples
 - lune run tests/run.luau
 - rojo build default.project.json --output build/Rift.rbxlx
 
