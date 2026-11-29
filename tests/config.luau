@@ -57,4 +57,41 @@ local ok = pcall(function()
 end)
 assert(not ok)
 
+
+
+local Manifest = require("../packages/runtime/src/Manifest")
+local Version = require("../packages/runtime/src/Version")
+local Registry = require("../packages/runtime/src/Registry")
+local Resolver = require("../packages/runtime/src/Resolver")
+local EventBus = require("../packages/runtime/src/EventBus")
+local Loader = require("../packages/runtime/src/Loader")
+
+local loader = Loader.new({
+    Manifest = Manifest,
+    Version = Version,
+    Registry = Registry,
+    Resolver = Resolver,
+    EventBus = EventBus,
+    ConfigStore = ConfigStore,
+    apiVersion = "1",
+}, { logger = function() end, storage = storage })
+
+assert(loader:register({
+    manifest = {
+        id = "example.integration",
+        name = "Integration",
+        version = "1.0.0",
+        apiVersion = "1",
+        config = { enabled = true },
+    },
+    start = function(context)
+        assert(context.config:get("enabled") == true)
+        assert(context.config:set("enabled", false))
+        assert(context.config:save())
+    end,
+}))
+assert(loader:loadAll())
+assert(backing["mod:example.integration"].enabled == false)
+assert(loader:unloadAll())
+
 print("Rift config tests: passed")
