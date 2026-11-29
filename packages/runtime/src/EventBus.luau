@@ -12,7 +12,9 @@ function EventBus.subscribe(self, owner: string, eventName: string, callback: (.
     if bucket == nil then bucket = {}; self.listeners[eventName] = bucket end
     table.insert(bucket, listener)
     local connection = {}
-    function connection:Disconnect() listener.connected = false end
+    connection.Disconnect = function(_connection)
+        listener.connected = false
+    end
     connection.disconnect = connection.Disconnect
     return connection
 end
