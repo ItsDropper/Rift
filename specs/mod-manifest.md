@@ -12,7 +12,21 @@ A mod is a trusted ModuleScript returning a definition table.
 
 | Field | Required | Meaning |
 |---|---:|---|
-| `id` | Yes | Stable identifier matching `^[%w][%w%._%-]*$` |
+| `id` | Yes | Stable identifier matching `^[%w][%w%._%-]*# Rift Mod Manifest — v1
+
+A mod is a trusted ModuleScript returning a definition table.
+
+## Definition
+
+- `manifest`: metadata and compatibility information.
+- `start(context)`: required initialization callback.
+- `stop(context)`: optional cleanup callback.
+
+## Manifest fields
+
+| Field | Required | Meaning |
+|---|---:|---|
+| `id` | Yes | , at most 45 characters |
 | `name` | Yes | Human-readable mod name |
 | `version` | Yes | Semantic version in `major.minor.patch` form |
 | `apiVersion` | Yes | Exact Rift API version; currently `1` |
