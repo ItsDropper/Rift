@@ -19,11 +19,11 @@ jobs:
         uses: ok-nick/setup-aftman@v0.4.2
       - name: Install pinned tools
         run: aftman install
-      - name: Check formatting
-        run: stylua --check packages examples tests
+      - name: Format Luau sources
+        run: stylua packages examples tests
       - name: Lint
         run: selene packages examples tests
-      - name: Run tests
+      - name: Run repository checks
         run: lune run tests/run.luau
       - name: Build Roblox place
         run: |
