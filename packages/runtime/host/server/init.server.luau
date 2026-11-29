@@ -1,23 +1,28 @@
 --!strict
--- Loads only trusted ModuleScripts supplied by the experience developer.
--- Rift never fetches remote source or injects into the Roblox client.
+-- Server-authoritative host integration. Mods are trusted ModuleScripts supplied
+-- by the experience developer; Rift does not fetch or execute remote source.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rift = require(ReplicatedStorage:WaitForChild("Rift"))
 local loader = Rift.new()
-local mods = script.Parent:FindFirstChild("Mods")
-if mods then
-    for _, moduleScript in mods:GetChildren() do
+local modsFolder = script.Parent:FindFirstChild("Mods")
+if modsFolder then
+    local modules = modsFolder:GetChildren()
+    table.sort(modules, function(left, right) return left.Name < right.Name end)
+    for _, moduleScript in modules do
         if moduleScript:IsA("ModuleScript") then
             local ok, definition = pcall(require, moduleScript)
-            if ok then
-                local registered, reason = loader:register(definition)
-                if not registered then warn("[Rift] Rejected mod: " .. tostring(reason)) end
+            if not ok then
+                warn(string.format("[Rift] Could not require %s: %s", moduleScript:GetFullName(), tostring(definition)))
             else
-                warn("[Rift] Module error: " .. tostring(definition))
+                local registered, reason = loader:register(definition)
+                if not registered then warn(string.format("[Rift] Rejected %s: %s", moduleScript:GetFullName(), tostring(reason))) end
             end
         end
     end
 end
 local loaded, reason = loader:loadAll()
 if not loaded then error("[Rift] Startup aborted: " .. tostring(reason)) end
-game:BindToClose(function() loader:unloadAll() end)
+game:BindToClose(function()
+    local unloaded, unloadReason = loader:unloadAll()
+    if not unloaded then warn("[Rift] Shutdown completed with errors: " .. tostring(unloadReason)) end
+end)
