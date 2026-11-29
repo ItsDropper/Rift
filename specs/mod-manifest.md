@@ -28,7 +28,7 @@ Supported forms:
 - `~1.2.3`: compatible minor range.
 - `>=1.2.0 <2.0.0`: whitespace-separated comparator range.
 
-Prerelease identifiers are accepted in versions. Build metadata and OR-ranges are not currently supported.
+Prerelease identifiers follow semantic-version identifier rules. Build metadata and OR-ranges are not currently supported.
 
 ## Lifecycle
 

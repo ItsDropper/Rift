@@ -6,7 +6,15 @@ local function defaultLogger(level: string, message: string)
 end
 function Loader.new(dependencies: any, options: any?)
     assert(type(dependencies) == "table", "Loader dependencies are required")
-    assert(dependencies.Registry ~= nil and dependencies.Resolver ~= nil and dependencies.EventBus ~= nil, "Registry, Resolver, and EventBus modules are required")
+    assert(
+        dependencies.Registry ~= nil
+            and dependencies.Resolver ~= nil
+            and dependencies.EventBus ~= nil
+            and dependencies.Manifest ~= nil
+            and dependencies.Version ~= nil
+            and type(dependencies.apiVersion) == "string",
+        "Registry, Resolver, EventBus, Manifest, Version, and API version are required"
+    )
     local logger = if options and options.logger then options.logger else defaultLogger
     return setmetatable({
         registry = dependencies.Registry.new(dependencies.Manifest, dependencies.Version, dependencies.apiVersion),
@@ -75,6 +83,7 @@ function Loader.loadAll(self): (boolean, string?)
     local order, reason = self.resolver.resolve(self.registry:all(), self.registry.Version)
     if order == nil then
         self.phase = "failed"
+        for id in self.states do self.states[id] = "failed" end
         self.logger("ERROR", "Dependency resolution failed: " .. tostring(reason))
         return false, reason
     end

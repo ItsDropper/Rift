@@ -16,11 +16,23 @@ local function parse(value: string): ParsedVersion?
         major, minor, patch, prerelease = string.match(value, "^(%d+)%.(%d+)%.(%d+)%-([%w%.%-]+)$")
     end
     if major == nil then return nil end
-    if (string.len(major) > 1 and string.sub(major, 1, 1) == "0")
-        or (string.len(minor) > 1 and string.sub(minor, 1, 1) == "0")
-        or (string.len(patch) > 1 and string.sub(patch, 1, 1) == "0") then
-        return nil
+
+    for _, component in { major, minor, patch } do
+        if #component > 1 and string.sub(component, 1, 1) == "0" then return nil end
     end
+
+    if prerelease ~= nil then
+        if string.sub(prerelease, 1, 1) == "." or string.sub(prerelease, -1) == "." or string.find(prerelease, "%.%.") then
+            return nil
+        end
+        for identifier in string.gmatch(prerelease, "[^%.]+") do
+            if string.match(identifier, "^[%w%-]+$") == nil then return nil end
+            if string.match(identifier, "^%d+$") and #identifier > 1 and string.sub(identifier, 1, 1) == "0" then
+                return nil
+            end
+        end
+    end
+
     return {
         major = tonumber(major) :: number,
         minor = tonumber(minor) :: number,
@@ -89,15 +101,18 @@ local function testComparator(version: string, token: string): boolean
 end
 
 function Version.isValidRange(range: any): boolean
-    if type(range) ~= "string" or range == "" then return false end
+    if type(range) ~= "string" or string.match(range, "^%s*$") then return false end
     if range == "*" then return true end
     local first = string.sub(range, 1, 1)
     if first == "^" or first == "~" then return Version.isValid(string.sub(range, 2)) end
+
+    local tokenCount = 0
     for token in string.gmatch(range, "%S+") do
         local _, target = splitComparator(token)
         if not Version.isValid(target) then return false end
+        tokenCount += 1
     end
-    return true
+    return tokenCount > 0
 end
 
 function Version.satisfies(version: string, range: string): boolean
