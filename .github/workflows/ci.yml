@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Luau quality and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Aftman
+        uses: ok-nick/setup-aftman@v0.4.2
+      - name: Install pinned tools
+        run: aftman install
+      - name: Check formatting
+        run: stylua --check packages examples tests
+      - name: Lint
+        run: selene packages examples tests
+      - name: Run tests
+        run: lune run tests/run.luau
+      - name: Build Roblox place
+        run: |
+          mkdir -p build
+          rojo build default.project.json --output build/Rift.rbxlx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rift-place
+          path: build/Rift.rbxlx
+          if-no-files-found: error
+          retention-days: 7
