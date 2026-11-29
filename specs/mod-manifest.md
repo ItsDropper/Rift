@@ -12,21 +12,7 @@ A mod is a trusted ModuleScript returning a definition table.
 
 | Field | Required | Meaning |
 |---|---:|---|
-| `id` | Yes | Stable identifier matching `^[%w][%w%._%-]*# Rift Mod Manifest — v1
-
-A mod is a trusted ModuleScript returning a definition table.
-
-## Definition
-
-- `manifest`: metadata and compatibility information.
-- `start(context)`: required initialization callback.
-- `stop(context)`: optional cleanup callback.
-
-## Manifest fields
-
-| Field | Required | Meaning |
-|---|---:|---|
-| `id` | Yes | , at most 45 characters |
+| `id` | Yes | Stable identifier matching `^[%w][%w%._%-]*$`, at most 45 characters |
 | `name` | Yes | Human-readable mod name |
 | `version` | Yes | Semantic version in `major.minor.patch` form |
 | `apiVersion` | Yes | Exact Rift API version; currently `1` |
@@ -56,10 +42,18 @@ Prerelease identifiers follow semantic-version identifier rules. Build metadata 
 
 A mod's `context.events` object provides `on(eventName, callback)` and `emit(eventName, ...)`. Event listeners are scoped to their owner and automatically disconnected when that mod stops.
 
+## Configuration API
 
+A mod's `context.config` object provides:
 
-A mod's `context.config` object provides `get(key?)`, `set(key, value)`, `save()`, `reload()`, and `isDirty()`. Values are isolated per mod, copied on read/write, and restricted to nested string-keyed tables containing strings, finite numbers, booleans, and tables. Configuration defaults are merged with stored values so newly introduced defaults are available after updates. `save()` and `reload()` return `(success, error?)`. The server host persists data in the `RiftConfig_v1` DataStore using one key per mod; writes are explicit rather than automatic. If a stored value is invalid or a read fails, Rift logs a warning and retains defaults in memory.
+- `get(key?)`: return a copied value, or a copied snapshot of the full configuration when no key is supplied.
+- `set(key, value)`: update one top-level key and mark the configuration dirty.
+- `save()`: explicitly persist the current configuration.
+- `reload()`: reload stored data and merge it over the manifest defaults.
+- `isDirty()`: report whether unsaved changes exist.
 
-The optional `manifest.config` field is runtime configuration, not a permissions boundary. Mods remain trusted code and can access the Roblox services available to their execution context.
+Configuration is isolated by mod ID. Values are copied on read and write and restricted to nested string-keyed tables containing strings, finite numbers, booleans, and tables. Tables cannot contain metatables or cycles; nesting is limited to 16 levels and 1,000 entries. The optional `manifest.config` table defines defaults. Newly introduced defaults are merged into existing saved data.
 
-Manifest validation is not a sandbox. Mods execute with the permissions of their Roblox execution context.
+The server host uses the `RiftConfig_v1` DataStore, with one key per mod. Writes are explicit rather than automatic, so mods should avoid saving on every small change. `save()` and `reload()` return `(success, error?)`. If a read fails or stored data is invalid, Rift logs a warning and keeps defaults in memory. Enable Studio API access when testing DataStores in Studio.
+
+Manifest validation is not a sandbox. Mods execute with the permissions of their Roblox execution context. Configuration is not a permissions boundary.
