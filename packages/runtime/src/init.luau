@@ -5,6 +5,7 @@ local Registry = require(script.Registry)
 local Resolver = require(script.Resolver)
 local EventBus = require(script.EventBus)
 local Loader = require(script.Loader)
+local ConfigStore = require(script.ConfigStore)
 local Rift = { VERSION = "0.2.0-dev", API_VERSION = "1" }
 function Rift.new(options: any?)
     return Loader.new({
@@ -13,6 +14,7 @@ function Rift.new(options: any?)
         Registry = Registry,
         Resolver = Resolver,
         EventBus = EventBus,
+        ConfigStore = ConfigStore,
         apiVersion = Rift.API_VERSION,
     }, options)
 end
