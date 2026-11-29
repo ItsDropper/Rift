@@ -62,6 +62,19 @@ local function clone(value: any): any
     return result
 end
 
+
+local function merge(defaults: any, stored: any): any
+    local result = clone(defaults)
+    for key, value in stored do
+        if type(result[key]) == "table" and type(value) == "table" then
+            result[key] = merge(result[key], value)
+        else
+            result[key] = clone(value)
+        end
+    end
+    return result
+end
+
 local function validateConfig(value: any): (boolean, string?)
     if type(value) ~= "table" then
         return false, "configuration must be a table"
@@ -128,11 +141,7 @@ function Config.reload(self): (boolean, string?)
     if not valid then
         return false, "stored configuration is invalid: " .. tostring(reason)
     end
-    local merged = clone(self.defaults)
-    for key, value in stored do
-        merged[key] = clone(value)
-    end
-    self.data = merged
+    self.data = merge(self.defaults, stored)
     self.dirty = false
     return true, nil
 end
