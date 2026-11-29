@@ -1,5 +1,6 @@
 --!strict
 local Loader = {}
+local ConfigStore = require(script.Parent.ConfigStore)
 Loader.__index = Loader
 local function defaultLogger(level: string, message: string)
     print(string.format("[Rift/%s] %s", level, message))
@@ -20,6 +21,7 @@ function Loader.new(dependencies: any, options: any?)
         registry = dependencies.Registry.new(dependencies.Manifest, dependencies.Version, dependencies.apiVersion),
         resolver = dependencies.Resolver,
         eventBus = dependencies.EventBus.new(logger),
+        configStore = ConfigStore.new(options and options.storage, logger),
         logger = logger,
         states = {},
         contexts = {},
@@ -55,6 +57,7 @@ function Loader.createContext(self, id: string, manifest: any)
         version = manifest.version,
         apiVersion = manifest.apiVersion,
         log = function(message: string) self.logger("MOD:" .. id, tostring(message)) end,
+        config = self.configStore:create(id, manifest.config or {}),
         events = {
             on = function(_, eventName: string, callback: (...any) -> ())
                 return self.eventBus:subscribe(id, eventName, callback)
@@ -92,7 +95,15 @@ function Loader.loadAll(self): (boolean, string?)
     local started = {}
     for _, id in order do
         local definition = self.registry:get(id)
-        local context = self:createContext(id, definition.manifest)
+        local contextOk, contextOrError = pcall(self.createContext, self, id, definition.manifest)
+        if not contextOk then
+            self.states[id] = "failed"
+            self.logger("ERROR", string.format("Could not create context for %s: %s", id, tostring(contextOrError)))
+            self:rollback(started)
+            self.phase = "failed"
+            return false, string.format("could not create context for %s: %s", id, tostring(contextOrError))
+        end
+        local context = contextOrError
         self.contexts[id] = context
         self.states[id] = "starting"
         local ok, failure = pcall(definition.start, context)
