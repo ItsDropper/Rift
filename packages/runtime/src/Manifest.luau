@@ -7,6 +7,7 @@ function Manifest.validate(value: any, runtimeApiVersion: string, Version: any):
     if type(value) ~= "table" then return false, "manifest must be a table" end
     if not nonEmpty(value.id) then return false, "manifest.id must be a non-empty string" end
     if not string.match(value.id, "^[%w][%w%._%-]*$") then return false, "manifest.id contains unsupported characters" end
+    if #value.id > 45 then return false, "manifest.id must be 45 characters or fewer" end
     if not nonEmpty(value.name) then return false, "manifest.name must be a non-empty string" end
     if not nonEmpty(value.version) or not Version.isValid(value.version) then
         return false, "manifest.version must be a valid semantic version (major.minor.patch)"
