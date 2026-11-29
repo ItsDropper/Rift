@@ -80,6 +80,10 @@ test("manifest rejects invalid identifiers and API versions", function()
     incompatible.apiVersion = "2"
     valid = Manifest.validate(incompatible, "1", Version)
     assert(not valid)
+    local invalidConfig = definition("valid.mod").manifest
+    invalidConfig.config = "not-a-table"
+    valid = Manifest.validate(invalidConfig, "1", Version)
+    assert(not valid)
 end)
 
 test("resolver orders dependencies before dependents", function()
