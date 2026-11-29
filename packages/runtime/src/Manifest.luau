@@ -15,6 +15,7 @@ function Manifest.validate(value: any, runtimeApiVersion: string, Version: any):
     if not nonEmpty(value.apiVersion) or value.apiVersion ~= runtimeApiVersion then
         return false, string.format("unsupported Rift API version %s (runtime supports %s)", tostring(value.apiVersion), runtimeApiVersion)
     end
+    if value.config ~= nil and type(value.config) ~= "table" then return false, "manifest.config must be a table" end
     if value.dependencies ~= nil then
         if type(value.dependencies) ~= "table" then return false, "manifest.dependencies must be a table" end
         for id, constraint in value.dependencies do
