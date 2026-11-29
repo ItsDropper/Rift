@@ -1,6 +1,5 @@
 --!strict
 local Loader = {}
-local ConfigStore = require(script.Parent.ConfigStore)
 Loader.__index = Loader
 local function defaultLogger(level: string, message: string)
     print(string.format("[Rift/%s] %s", level, message))
@@ -13,15 +12,16 @@ function Loader.new(dependencies: any, options: any?)
             and dependencies.EventBus ~= nil
             and dependencies.Manifest ~= nil
             and dependencies.Version ~= nil
+            and dependencies.ConfigStore ~= nil
             and type(dependencies.apiVersion) == "string",
-        "Registry, Resolver, EventBus, Manifest, Version, and API version are required"
+        "Registry, Resolver, EventBus, Manifest, Version, ConfigStore, and API version are required"
     )
     local logger = if options and options.logger then options.logger else defaultLogger
     return setmetatable({
         registry = dependencies.Registry.new(dependencies.Manifest, dependencies.Version, dependencies.apiVersion),
         resolver = dependencies.Resolver,
         eventBus = dependencies.EventBus.new(logger),
-        configStore = ConfigStore.new(options and options.storage, logger),
+        configStore = dependencies.ConfigStore.new(options and options.storage, logger),
         logger = logger,
         states = {},
         contexts = {},
