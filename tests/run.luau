@@ -6,6 +6,7 @@ local Registry = require("../packages/runtime/src/Registry")
 local Resolver = require("../packages/runtime/src/Resolver")
 local EventBus = require("../packages/runtime/src/EventBus")
 local Loader = require("../packages/runtime/src/Loader")
+local ConfigStore = require("../packages/runtime/src/ConfigStore")
 
 local passed = 0
 local failed = 0
@@ -35,7 +36,7 @@ local function definition(id: string, version: string?, dependencies: { [string]
     }
 end
 
-local function newLoader()
+local function newLoader(storage: any?)
     local logger = function() end
     return Loader.new({
         Manifest = Manifest,
@@ -43,8 +44,9 @@ local function newLoader()
         Registry = Registry,
         Resolver = Resolver,
         EventBus = EventBus,
+        ConfigStore = ConfigStore,
         apiVersion = "1",
-    }, { logger = logger })
+    }, { logger = logger, storage = storage })
 end
 
 test("semantic version parsing and comparison", function()
