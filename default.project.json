@@ -1,1 +1,24 @@
-{"name":"Rift","tree":{"$className":"DataModel","ReplicatedStorage":{"$className":"ReplicatedStorage","Rift":{"$path":"packages/runtime/src"}},"ServerScriptService":{"$className":"ServerScriptService","RiftBootstrap":{"$path":"packages/runtime/host/server"}},"StarterPlayer":{"$className":"StarterPlayer","StarterPlayerScripts":{"$className":"StarterPlayerScripts","RiftClient":{"$path":"packages/runtime/host/client"}}}}}
+{
+  "name": "Rift",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Rift": {
+        "$path": "packages/runtime/src"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "RiftBootstrap": {
+        "$path": "packages/runtime/host/server"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "RiftMods": {
+        "$path": "examples/mods"
+      }
+    }
+  }
+}
