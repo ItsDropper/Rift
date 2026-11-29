@@ -31,7 +31,9 @@ Rift is a Fabric-inspired, experience-integrated mod framework for Roblox. It pr
 2. Build the project with `rojo build default.project.json --output build/Rift.rbxlx`.
 3. Open the place in Roblox Studio.
 4. Add trusted mod ModuleScripts under `ServerStorage/RiftMods`.
-5. Each ModuleScript must return a definition with a `manifest`, `start(context)`, and optional `stop(context)`. The optional `manifest.config` table defines default configuration values. Mods access their own values through `context.config:get(key)` and `context.config:set(key, value)`, and explicitly persist changes with `context.config:save()`.
+5. Each ModuleScript must return a definition with a `manifest`, `start(context)`, and optional `stop(context)`.
+
+The optional `manifest.config` table defines default configuration values. Mods access their own values through `context.config:get(key)` and `context.config:set(key, value)`. Call `context.config:save()` after a setting changes and needs to persist; do not save on every startup or every small update.
 
 Example:
 
@@ -47,12 +49,9 @@ return {
     },
 
     start = function(context)
-        context.log("Mod started")
-        local greeting = context.config:get("greeting")
-        context.log(greeting)
-        context.config:set("enabled", true)
-        local saved, reason = context.config:save()
-        if not saved then context.log("Config save failed: " .. tostring(reason)) end
+        if context.config:get("enabled") then
+            context.log(context.config:get("greeting"))
+        end
         context.events:on("example:ready", function(value)
             context.log("Received " .. tostring(value))
         end)
@@ -64,7 +63,9 @@ return {
 }
 ```
 
-The server host stores configuration in the `RiftConfig_v1` DataStore. Enable Studio API access for testing DataStores; when storage is unavailable, Rift logs a warning and keeps defaults in memory. Configuration writes are explicit and should be scheduled thoughtfully to respect Roblox DataStore budgets.\n\nMods are trusted code, not sandboxed plugins. Do not install untrusted ModuleScripts into a production experience.
+The server host stores configuration in the `RiftConfig_v1` DataStore. Enable Studio API access for testing DataStores; when storage is unavailable, Rift logs a warning and keeps defaults in memory. Configuration writes are explicit and should be scheduled thoughtfully to respect Roblox DataStore budgets.
+
+Mods are trusted code, not sandboxed plugins. Do not install untrusted ModuleScripts into a production experience.
 
 ## Development
 
