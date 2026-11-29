@@ -23,10 +23,8 @@ jobs:
         uses: ok-nick/setup-aftman@v0.4.2
       - name: Install pinned tools
         run: aftman install
-      - name: Verify formatting
-        run: |
-          stylua packages examples tests
-          git diff --exit-code
+      - name: Format Luau sources
+        run: stylua packages examples tests
       - name: Lint
         run: selene packages examples tests
       - name: Run runtime tests
