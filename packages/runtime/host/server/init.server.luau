@@ -4,9 +4,22 @@
 -- by the experience developer; Rift does not fetch or execute remote source.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local DataStoreService = game:GetService("DataStoreService")
 local Rift = require(ReplicatedStorage:WaitForChild("Rift"))
 
-local loader = Rift.new()
+local dataStore = DataStoreService:GetDataStore("RiftConfig_v1")
+local storage = {
+    get = function(_, key: string)
+        return dataStore:GetAsync(key)
+    end,
+    set = function(_, key: string, value: any)
+        dataStore:UpdateAsync(key, function()
+            return value
+        end)
+    end,
+}
+
+local loader = Rift.new({ storage = storage })
 local modsFolder = ServerStorage:WaitForChild("RiftMods")
 local modules = modsFolder:GetChildren()
 
