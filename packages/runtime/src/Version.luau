@@ -10,16 +10,22 @@ export type ParsedVersion = {
 }
 
 local function parse(value: string): ParsedVersion?
-    local major, minor, patch, prerelease = string.match(
-        value,
-        "^(%d+)%.(%d+)%.(%d+)%-?([%w%.%-]*)$"
-    )
+    local major, minor, patch = string.match(value, "^(%d+)%.(%d+)%.(%d+)$")
+    local prerelease = nil
+    if major == nil then
+        major, minor, patch, prerelease = string.match(value, "^(%d+)%.(%d+)%.(%d+)%-([%w%.%-]+)$")
+    end
     if major == nil then return nil end
+    if (string.len(major) > 1 and string.sub(major, 1, 1) == "0")
+        or (string.len(minor) > 1 and string.sub(minor, 1, 1) == "0")
+        or (string.len(patch) > 1 and string.sub(patch, 1, 1) == "0") then
+        return nil
+    end
     return {
         major = tonumber(major) :: number,
         minor = tonumber(minor) :: number,
         patch = tonumber(patch) :: number,
-        prerelease = if prerelease == "" then nil else prerelease,
+        prerelease = prerelease,
     }
 end
 
@@ -32,13 +38,11 @@ end
 function Version.compare(left: string, right: string): number
     local a, b = parse(left), parse(right)
     assert(a ~= nil and b ~= nil, "Version.compare requires valid semantic versions")
-
     for _, field in { "major", "minor", "patch" } do
         local av, bv = a[field], b[field]
         if av < bv then return -1 end
         if av > bv then return 1 end
     end
-
     if a.prerelease == b.prerelease then return 0 end
     if a.prerelease == nil then return 1 end
     if b.prerelease == nil then return -1 end
@@ -67,13 +71,9 @@ end
 
 local function splitComparator(token: string): (string, string)
     local prefix = string.sub(token, 1, 2)
-    if prefix == ">=" or prefix == "<=" then
-        return prefix, string.sub(token, 3)
-    end
+    if prefix == ">=" or prefix == "<=" then return prefix, string.sub(token, 3) end
     prefix = string.sub(token, 1, 1)
-    if prefix == ">" or prefix == "<" or prefix == "=" then
-        return prefix, string.sub(token, 2)
-    end
+    if prefix == ">" or prefix == "<" or prefix == "=" then return prefix, string.sub(token, 2) end
     return "=", token
 end
 
@@ -91,12 +91,8 @@ end
 function Version.isValidRange(range: any): boolean
     if type(range) ~= "string" or range == "" then return false end
     if range == "*" then return true end
-
     local first = string.sub(range, 1, 1)
-    if first == "^" or first == "~" then
-        return Version.isValid(string.sub(range, 2))
-    end
-
+    if first == "^" or first == "~" then return Version.isValid(string.sub(range, 2)) end
     for token in string.gmatch(range, "%S+") do
         local _, target = splitComparator(token)
         if not Version.isValid(target) then return false end
@@ -107,13 +103,11 @@ end
 function Version.satisfies(version: string, range: string): boolean
     if not Version.isValid(version) or not Version.isValidRange(range) then return false end
     if range == "*" then return true end
-
     local first = string.sub(range, 1, 1)
     if first == "^" or first == "~" then
         local baseText = string.sub(range, 2)
         local base = parse(baseText) :: ParsedVersion
         if Version.compare(version, baseText) < 0 then return false end
-
         local upper: ParsedVersion
         if first == "~" then
             upper = { major = base.major, minor = base.minor + 1, patch = 0 }
@@ -126,7 +120,6 @@ function Version.satisfies(version: string, range: string): boolean
         end
         return Version.compare(version, string.format("%d.%d.%d", upper.major, upper.minor, upper.patch)) < 0
     end
-
     for token in string.gmatch(range, "%S+") do
         if not testComparator(version, token) then return false end
     end
