@@ -1,0 +1,11 @@
+# Tooling and generated output
+.rojo/
+.sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+node_modules/
+dist/
+build/
+coverage/
