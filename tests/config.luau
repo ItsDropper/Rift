@@ -28,11 +28,13 @@ local restored = store:create("example.first", {
     enabled = false,
     theme = "default",
     newOption = 7,
+    window = { width = 100, height = 600 },
 })
 assert(restored:get("theme") == "light")
 assert(restored:get("enabled") == true)
 assert(restored:get("newOption") == 7)
 assert(restored:get("window").width == 900)
+assert(restored:get("window").height == 600)
 
 local isolated = store:create("example.second", { theme = "blue" })
 assert(isolated:get("theme") == "blue")
