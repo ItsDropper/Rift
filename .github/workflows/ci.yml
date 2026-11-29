@@ -28,7 +28,9 @@ jobs:
       - name: Lint
         run: selene packages examples
       - name: Run runtime tests
-        run: lune run tests/run.luau
+        run: |
+          lune run tests/run.luau
+          lune run tests/config.luau
       - name: Build Roblox place
         run: |
           mkdir -p build
