@@ -90,6 +90,7 @@ function Loader.loadAll(self): (boolean, string?)
         if not ok then
             self.states[id] = "failed"
             self.logger("ERROR", string.format("Mod %s failed to start: %s", id, tostring(failure)))
+            table.insert(started, id)
             self:rollback(started)
             self.phase = "failed"
             return false, string.format("mod %s failed to start: %s", id, tostring(failure))
