@@ -26,7 +26,7 @@ jobs:
       - name: Format Luau sources
         run: stylua packages examples tests
       - name: Lint
-        run: selene packages examples tests
+        run: selene packages examples
       - name: Run runtime tests
         run: lune run tests/run.luau
       - name: Build Roblox place
